@@ -6,6 +6,9 @@ from flask import Flask, render_template, request, abort
 from database.race_db_model import db, Race
 from database.race_db import RaceDB
 
+from scraping.fetch import fetch, parse_date
+from model.pipeline import race_to_db
+
 ROOT = Path(__file__).resolve().parent.parent
 
 race_db = RaceDB()
@@ -59,22 +62,61 @@ def create_app(db_uri="sqlite:///race_data.db"):
                 abort(404)
             return race
 
+        @app.route("/fetch/<date_text>", methods=["POST"])
+        def fetch_day(date_text):
+            try:
+                day = parse_date(date_text)
+            except ValueError:
+                return {"error": "Invalid race date"}, 400
+            try:
+                return import_day(day)
+            except ValueError as e:
+                return {"error": str(e)}, 400
+            except Exception as e:
+                app.logger.exception(
+                    "fetch failed for %s", date_text
+                )  # full traceback in terminal
+                return {"error": f"{type(e).__name__}: {e}"}, 500
+
     return app
+
+
+def import_day(day):
+    """Fetch data -> score it -> import into the database."""
+    card = fetch(day, get_chart=False)
+    if card is None:
+        raise ValueError(f"no usable program for {day.isoformat()}")
+
+    db_races, skipped = [], []
+    for race in card["races"]:
+        try:
+            db_race, _warnings = race_to_db(race)
+        except ValueError as exc:
+            skipped.append({"race": race.get("race_number"), "reason": str(exc)})
+            continue
+        db_races.append(db_race)
+
+    race_db.import_json(db_races)
+    return {"date": day.isoformat(), "imported": len(db_races), "skipped": skipped}
 
 
 # Main Application
 if __name__ == "__main__":
 
-    # For testing loading a json manually
-    # Remove later on.
+    app = create_app()
+
+    # Make this less hacky
     if len(sys.argv) > 1:
-        with open(sys.argv[1], encoding="utf-8") as f:
-            data = json.load(f)
-
-        app = create_app()
-
+        arg = sys.argv[1]
         with app.app_context():
-            races = race_db.import_json(data)
-            print(f"Imported {len(races)} race(s).")
+            if Path(arg).is_file():  # old behaviour: load a JSON file
+                with open(arg, encoding="utf-8") as f:
+                    races = race_db.import_json(json.load(f))
+                print(f"Imported {len(races)} race(s).")
+            else:  # new: treat it as a race date
+                try:
+                    print(import_day(parse_date(arg)))
+                except ValueError as e:
+                    sys.exit(str(e))
 
-        app.run(host="0.0.0.0")
+    app.run(host="0.0.0.0")

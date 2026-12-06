@@ -136,15 +136,15 @@ class Entry(db.Model):
 
     # Race-specific information
     entry_program_number: Mapped[int] = mapped_column(nullable=False)
-    entry_morning_line_odds: Mapped[float] = mapped_column(nullable=False)
-    entry_running_style: Mapped[RunningStyle] = mapped_column(nullable=False)
+    entry_morning_line_odds: Mapped[float] = mapped_column(nullable=True)
+    entry_running_style: Mapped[RunningStyle] = mapped_column(nullable=True)
     entry_scratched: Mapped[bool] = mapped_column(default=False, nullable=False)
 
     # Horse performance figures
-    entry_speed_figures: Mapped[float] = mapped_column(nullable=False)
+    entry_speed_figures: Mapped[float] = mapped_column(nullable=True)
     entry_distance_figures: Mapped[list[float]] = mapped_column(JSON, default=list)
-    entry_class_figures: Mapped[float] = mapped_column(nullable=False)
-    entry_pace: Mapped[dict] = mapped_column(JSON, default=dict)
+    entry_class_figures: Mapped[float] = mapped_column(nullable=True)
+    entry_pace: Mapped[dict] = mapped_column(JSON, default=dict, nullable=True)
 
     # Relationships
     entry_race: Mapped["Race"] = relationship(back_populates="race_entries")

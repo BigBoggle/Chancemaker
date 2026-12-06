@@ -1,5 +1,3 @@
-// TODO: Upon clicking each th,the table should sort by that category, be it alphabetically or by some numeric order
-
 function sortTableByColumn(table, columnIndex, type) {
   const tbody = table.querySelector("tbody");
   const rows = Array.from(tbody.querySelectorAll("tr"));
@@ -65,6 +63,7 @@ function sortTableByColumn(table, columnIndex, type) {
 
 // Fetch Races fron JSON Endpoint and return the data as an HTML table
 async function loadRaces() {
+  const dash = (v) => (v === null || v === undefined || v === "" ? "—" : v);
   try {
     //Try so in case it fails it automatically umps to catch\
     const response = await fetch("/races"); // Fetches our JSON from localhost:5000/races
@@ -94,20 +93,20 @@ async function loadRaces() {
         const winProb =
           pred.win_probability != null
             ? (pred.win_probability * 100).toFixed(1) + "%"
-            : "N/A";
+            : "—";
 
         rowsHtml += `
-                          <tr class="${isWinner}">
-                              <td>${entry.program_number}</td>
-                              <td>${entry.horse_name}</td>
-                              <td>${entry.horse_trainer}</td>
-                              <td>${entry.jockey_name}</td>
-                              <td>${entry.running_style}</td>
-                              <td>${entry.morning_line_odds}</td>
-                              <td>${entry.speed_figures}</td>
-                              <td>#${pred.rank || "N/A"}</td>
-                              <td>${winProb}</td>
-                          </tr>                        `;
+  <tr class="${isWinner}">
+    <td>${entry.program_number}</td>
+    <td>${entry.horse_name}</td>
+    <td>${dash(entry.horse_trainer)}</td>
+    <td>${dash(entry.jockey_name)}</td>
+    <td>${dash(entry.running_style)}</td>
+    <td>${dash(entry.morning_line_odds)}</td>
+    <td>${dash(entry.speed_figures)}</td>
+    <td>${pred.rank != null ? "#" + pred.rank : "—"}</td>
+    <td>${winProb}</td>
+  </tr>`;
       });
 
       // Set the inner structure of the race card
@@ -122,7 +121,7 @@ async function loadRaces() {
                                 <th onclick="sortTableByColumn(this.closest('table'), 2, 'text')">Trainer</th>
                                 <th onclick="sortTableByColumn(this.closest('table'), 3, 'text')">Jockey</th>
                                 <th onclick="sortTableByColumn(this.closest('table'), 4, 'text')">Style</th>
-                                <th onclick="sortTableByColumn(this.closest('table'), 5, 'odds')">Odds</th>
+                                <th onclick="sortTableByColumn(this.closest('table'), 5, 'number')">Odds</th>
                                 <th onclick="sortTableByColumn(this.closest('table'), 6, 'number')">Speed</th>
                                 <th onclick="sortTableByColumn(this.closest('table'), 7, 'number')">Rank</th>
                                 <th onclick="sortTableByColumn(this.closest('table'), 8, 'number')">Probability</th>

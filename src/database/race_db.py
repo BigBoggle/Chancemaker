@@ -26,7 +26,9 @@ def _parse_race_date(value: str) -> date:
     return parsed
 
 
-def _parse_running_style(value: str) -> RunningStyle:
+def _parse_running_style(value: str | None) -> RunningStyle | None:
+    if value is None:
+        return None
     try:
         return RunningStyle(value)
     except ValueError:
@@ -195,7 +197,9 @@ class RaceDB:
                     "horse_name": e.entry_horse.horse_name,
                     "horse_trainer": e.entry_horse.horse_trainer,
                     "jockey_name": e.entry_jockey.jockey_name,
-                    "running_style": e.entry_running_style.value,
+                    "running_style": (
+                        e.entry_running_style.value if e.entry_running_style else None
+                    ),
                     "morning_line_odds": e.entry_morning_line_odds,
                     "speed_figures": e.entry_speed_figures,
                     "distance_figures": e.entry_distance_figures,
