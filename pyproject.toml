@@ -51,7 +51,9 @@ exclude = [
 extend-ignore = ["E203", "W503", "E701", "E704"]
 per-file-ignores = [
     "src/model/pp_json_to_handicap.py:C901,E501",
+    "src/scraping/fetch.py:E501",
     "src/model/handicap.py:E501",
+    "src/app.py:C901",
 ]
 count = true
 show-source = true

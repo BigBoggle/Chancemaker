@@ -223,8 +223,9 @@ def main(argv=None):
     try:
         card = fetch(day, get_chart=not args.no_chart)
     except ValueError as exc:
+        print(exc, file=sys.stderr)
         return 1
-    print(json.dumps(card["races"][0], indent=1)[:1500])  # Temp to inspect output
+    print(f"Parsed {len(card['races'])} races")
     return 0
 
 

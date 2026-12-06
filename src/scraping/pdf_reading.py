@@ -5,34 +5,6 @@ Works on both the standalone Keeneland PP sheet (10-16-26-kee-official-ppspdf.pd
 full race-day program (e.g. tests/pdf_tests/10-16-26-kee-online-programpdf.pdf), where the
 PP pages are found among the other pages and rescaled first (see find_pp_pages).
 
-Usage:
-    python src/scraping/pdf_reading.py path/to/pps.pdf                 # JSON to stdout
-    python src/scraping/pdf_reading.py path/to/pps.pdf -o card.json    # whole card
-    python src/scraping/pdf_reading.py path/to/pps.pdf --race 3 -o race3.json
-    python src/scraping/pdf_reading.py path/to/pps.pdf --split-dir out/  # a file per race
-
-    python src/scraping/pdf_reading.py path/to/pps.pdf --full    # every field read
-
-The whole-card output is {"track": ..., "date": ..., "races": [race, ...]}.
-Only the essentials are written (see "Output: only the essentials" near the end:
-CARD_FIELDS, RACE_FIELDS, HORSE_FIELDS, PP_FIELDS); --full writes everything.
-Each race object (and the --race / --split-dir files) can be fed straight into
-src/model/pp_json_to_handicap.py:
-
-    {
-      "date": "2026-10-10", "track": "Keeneland", "race_number": 1,
-      "name": "Keeneland Race 1", "distance_f": 6.0, "surface": "dirt",
-      "horses": [
-        {"program_number": 1, "name": ..., "morning_line_odds": "10-1",
-         "trainer": ..., "scratched": false, "also_eligible": false,
-         "class_rating": 61.35, "speed_figures": [65, 70, ...],
-         "pace": {"early_pace": 61.1},
-         "past_performances": [{"date": "2026-09-13", "track_code": "CD",
-                                "race_number": 2, "finish_position": 1,
-                                "field_size": 5, ...}, ...]}
-      ]
-    }
-
 How the sheet is read
 ---------------------
 The PDF is laid out in fixed columns, so the parser works from text spans with
@@ -54,7 +26,7 @@ Every past-performance line carries three figures after the race class, e.g.
     cover.  It is per-horse, absent on debut runs and on lines older than about
     a year, and is NOT lengths-consistent.  It is not read.
 
-Only what the model needs is read (see "Output: only the essentials"), plus a few
+Only what the model needs is read, plus a few
 fields the checks in check_parser.py use (pages, the lifetime record, the printed
 distance and final time, ...). Other columns -- jockey, weight, equipment, odds, the
 top three finishers -- are still located on the line, because they decide where the
