@@ -1,6 +1,5 @@
 /* Primary color palette */
 :root {
-  /* TODO: Add dark/light mode support */
   --primary-bg-color: #293132;
   --secondary-bg-color: #474044;
   --accent-border-color: #4f5165;
@@ -67,4 +66,44 @@ table {
 }
 
 div .loading {
+}
+
+button {
+  color: var(--text-fg-color-1);
+  background-color: var(--secondary-bg-color);
+}
+
+button:hover {
+  color: var(--accent-color-2);
+}
+
+input {
+  color: var(--text-fg-color-1);
+  background-color: var(--secondary-bg-color);
+}
+
+input:hover {
+  color: var(--accent-color-2);
+}
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0 6px;
+  vertical-align: middle;
+  border: 2px solid var(--text-fg-color-1);
+  border-top-color: var(--primary-bg-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.spinner[hidden] {
+  display: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

@@ -66,9 +66,17 @@ def create_app(db_uri="sqlite:///race_data.db"):
         def fetch_day(date_text):
             try:
                 day = parse_date(date_text)
+            except ValueError:
+                return {"error": "Invalid race date"}, 400
+            try:
                 return import_day(day)
             except ValueError as e:
-                return {"Error": str(e)}, 400
+                return {"error": str(e)}, 400
+            except Exception as e:
+                app.logger.exception(
+                    "fetch failed for %s", date_text
+                )  # full traceback in terminal
+                return {"error": f"{type(e).__name__}: {e}"}, 500
 
     return app
 
