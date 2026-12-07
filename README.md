@@ -10,6 +10,8 @@
 ```
 [![Python CI](https://github.com/BigBoggle/Chancemaker/actions/workflows/python-app.yml/badge.svg)](https://github.com/BigBoggle/Chancemaker/actions/workflows/python-app.yml)
 
+https://docs.google.com/document/d/1CASSvehQBv-KGRi8dbpPQ3HRTlOI2gQhGH2QAsWkgzk/edit?usp=sharing 
+
 ## Project Members:
 - Ezekiel Boggs
 - Jace Bennett
