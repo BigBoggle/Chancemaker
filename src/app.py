@@ -78,6 +78,16 @@ def create_app(db_uri="sqlite:///race_data.db"):
                 )  # full traceback in terminal
                 return {"error": f"{type(e).__name__}: {e}"}, 500
 
+        # This allows us another domain on the website to have / be the homepage and
+        # /view be either date or track whichever selected
+        @app.route("/view")
+        def view_races():
+            return render_template(
+                "races_view.html",
+                selected_date=request.args.get("date"),
+                selected_track=request.args.get("track"),
+            )
+
     return app
 
 

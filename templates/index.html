@@ -4,13 +4,43 @@
 
 {% block content %}
 <h1>Chancemaker Predictions</h1>
-
+  <section>
+  <h2>Fetch New Race Data</h2>
     <input type="date" id="fetchDate">
     <button id="fetchButton">Fetch Race(s) by Date</button>
     <span id="fetchSpinner" class="spinner" hidden></span>
     <span id="fetchStatus"></span>
+  <section>
 
-    <div id="raceContainer" class="loading">
-      Loading...
-    </div>
+  <section id="homeDirectory">
+    <h2>Browse by Date</h2>
+    <table id="datesTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Tracks</th>
+          <th>Races</th>
+          <th>View</th>
+        </tr>
+      </thead>
+      <tbody id="datesBody">
+        <tr><td colspan="4">Loading dates...</td></tr>
+      </tbody>
+    </table>
+    <h2>Browse by Location / Track</h2>
+      <table id="locationsTable">
+        <thead>
+          <tr>
+            <th>Track</th>
+            <th>Location</th>
+            <th>Races</th>
+            <th>View</th>
+          </tr>
+        </thead>
+        <tbody id="locationsBody">
+          <tr><td colspan="4">Loading locations...</td></tr>
+        </tbody>
+      </table>
+    </section>
+    
 {% endblock %}
