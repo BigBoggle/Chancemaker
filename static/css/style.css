@@ -107,3 +107,15 @@ input:hover {
     transform: rotate(360deg);
   }
 }
+
+a {
+  color: var(--accent-color-2);
+}
+
+a:hover {
+  color: var(--accent-color-1);
+}
+
+section {
+  margin-bottom: 24px;
+}

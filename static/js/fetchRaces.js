@@ -30,12 +30,15 @@ async function fetchDay(dateText) {
       return;
     }
 
-    status.textContent = `Imported ${body.imported} race(s)`;
-    await loadRaces();
-  } catch (err) {
+    status.textContent = `Imported ${body.imported} race(s). Redirecting...`;
+    window.location.href = `/view?date=${encodeURIComponent(dateText)}`;
+  } 
+  
+  catch (err) {
     status.textContent = "Network error";
     status.style.color = "red";
-  } finally {
+  } 
+  finally {
     spinner.hidden = true;
   }
 }

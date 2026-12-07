@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Race Results — Chancemaker{% endblock %}
+
+{% block content %}
+<h1>Chancemaker Predictions</h1>
+    <p><a href="{{ url_for('index') }}">← Back to Home (Dates &amp; Locations)</a></p>
+
+    <div id="viewContext"
+        data-date="{{ selected_date or '' }}"
+        data-track="{{ selected_track or '' }}">
+    </div>
+
+    <div id="raceContainer" class="loading">
+    Loading...
+    </div>
+{% endblock %}
