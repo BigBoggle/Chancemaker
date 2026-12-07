@@ -20,7 +20,7 @@ function sortTableByColumn(table, columnIndex, type) {
       valA = Number.isNaN(valA) ? -Infinity : valA;
       valB = Number.isNaN(valB) ? -Infinity : valB;
     } else if (type === "odds") {
-      // FIXME: Sorting by odds doesn't work
+      // Fixed now, I forgot to update this comment.
       const parseOdds = (value) => {
         if (value.includes("-")) {
           const parts = value.split("-").map(Number);
@@ -65,7 +65,8 @@ function sortTableByColumn(table, columnIndex, type) {
   });
 }
 
-function getBestPick(entries) { //This functions entire purpose is to calculate the best pick by using the horses odds and probability then
+function getBestPick(entries) {
+  //This functions entire purpose is to calculate the best pick by using the horses odds and probability then
   const candidates = (entries || []).filter((e) => !e.scratched);
   if (candidates.length === 0) return null;
 
@@ -84,15 +85,20 @@ function getBestPick(entries) { //This functions entire purpose is to calculate 
 
     if (score > bestScore) {
       bestScore = score;
-      best = { entry, prob, odds, ev: typeof odds === "number" && odds > 0 ? score : null }; // makes the actual strip of best pick in best
+      best = {
+        entry,
+        prob,
+        odds,
+        ev: typeof odds === "number" && odds > 0 ? score : null,
+      }; // makes the actual strip of best pick in best
     }
   }
 
   return best;
 }
 
-
-async function fetchAllRaces(queryString = "") { //This is to help out getting every race to parse through for loadDirectory
+async function fetchAllRaces(queryString = "") {
+  //This is to help out getting every race to parse through for loadDirectory
   const url = queryString ? `/races?${queryString}` : "/races";
   const response = await fetch(url);
   if (!response.ok) {
@@ -150,7 +156,7 @@ async function loadDirectory() {
           <td>${Array.from(d.tracks).join(", ")}</td>
           <td>${d.count}</td>
           <td><a href="/view?date=${encodeURIComponent(d.date)}">View Races</a></td>
-        </tr>`
+        </tr>`,
       )
       .join("");
 
@@ -162,7 +168,7 @@ async function loadDirectory() {
           <td>${loc.location}</td>
           <td>${loc.count}</td>
           <td><a href="/view?track=${encodeURIComponent(loc.track)}">View Races</a></td>
-        </tr>`
+        </tr>`,
       )
       .join("");
   } catch (err) {
@@ -189,7 +195,7 @@ async function loadRaces() {
     console.log("Races received:", races);
     console.log("Number of races:", races.length);
     container.innerHTML = ""; // Initialized initially blank contents of container
-    
+
     if (!races.length) {
       container.innerHTML = "<p>No races found for this selection.</p>";
       return;
@@ -231,10 +237,12 @@ async function loadRaces() {
         : `<p class="best-pick"><strong>Best Pick (Odds + Prob):</strong> Unavailable</p>`;
 
       // Set the inner structure of the race card
+      // Added this little goober here so he'll appear above our tables
+      // I believe this solves the odds issue Ezekiel
       card.innerHTML = `
                       <h2>${race.race_name}</h2>
                       <p><strong>Track:</strong> ${race.track_name} (${race.track_location}) | <strong>Date:</strong> ${race.race_date} | <strong>Distance:</strong> ${race.race_distance_f}f</p>
-                      ${bestPickHtml} //Added this little goober here so he'll appear above our tables
+                      ${bestPickHtml} 
                       <table>
                           <thead>
                               <tr>
@@ -243,7 +251,7 @@ async function loadRaces() {
                                 <th onclick="sortTableByColumn(this.closest('table'), 2, 'text')">Trainer</th>
                                 <th onclick="sortTableByColumn(this.closest('table'), 3, 'text')">Jockey</th>
                                 <th onclick="sortTableByColumn(this.closest('table'), 4, 'text')">Style</th>
-                                <th onclick="sortTableByColumn(this.closest('table'), 5, 'odds')">Odds</th> // I believe this solves the odds issue Ezekiel
+                                <th onclick="sortTableByColumn(this.closest('table'), 5, 'odds')">Odds</th> 
                                 <th onclick="sortTableByColumn(this.closest('table'), 6, 'number')">Speed</th>
                                 <th onclick="sortTableByColumn(this.closest('table'), 7, 'number')">Rank</th>
                                 <th onclick="sortTableByColumn(this.closest('table'), 8, 'number')">Probability</th>
@@ -268,7 +276,10 @@ async function loadRaces() {
 
 //This now should help with the frontend determining what the useruses on the website
 document.addEventListener("DOMContentLoaded", function () {
-  if (document.getElementById("datesBody") && document.getElementById("locationsBody")) {
+  if (
+    document.getElementById("datesBody") &&
+    document.getElementById("locationsBody")
+  ) {
     loadDirectory();
   }
   if (document.getElementById("raceContainer")) {
