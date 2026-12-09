@@ -2,11 +2,21 @@
 <html lang="en">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Chancemaker App{% endblock %}</title>
+  <title>{% block title %}Chancemaker{% endblock %}</title>
   <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
   <script src="{{ url_for('static', filename='js/loadRaces.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/fetchRaces.js') }}" defer></script>
   <body>
+    <h1>
+      <pre>
+           ,--,        
+     _ ___/ /\|        
+ ,;'( )__, )  ~
+//  //   '--; 
+'   \     | ^
+     ^    ^
+      </pre>
+    </h1>
     <main>
       {% block content %}{% endblock %}
     </main>
