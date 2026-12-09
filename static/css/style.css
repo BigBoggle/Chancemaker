@@ -119,3 +119,9 @@ a:hover {
 section {
   margin-bottom: 24px;
 }
+
+.chart-container {
+  position: relative;
+  height: 280px;
+  margin: 16px 0;
+}

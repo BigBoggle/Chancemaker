@@ -20,7 +20,6 @@ function sortTableByColumn(table, columnIndex, type) {
       valA = Number.isNaN(valA) ? -Infinity : valA;
       valB = Number.isNaN(valB) ? -Infinity : valB;
     } else if (type === "odds") {
-      // Fixed now, I forgot to update this comment.
       const parseOdds = (value) => {
         if (value.includes("-")) {
           const parts = value.split("-").map(Number);
@@ -56,8 +55,6 @@ function sortTableByColumn(table, columnIndex, type) {
 
     if (index === columnIndex) {
       header.classList.add("sorted-column");
-
-      // Show sorting direction
       header.dataset.direction = direction;
     } else {
       delete header.dataset.direction;
@@ -66,7 +63,6 @@ function sortTableByColumn(table, columnIndex, type) {
 }
 
 function getBestPick(entries) {
-  //This functions entire purpose is to calculate the best pick by using the horses odds and probability then
   const candidates = (entries || []).filter((e) => !e.scratched);
   if (candidates.length === 0) return null;
 
@@ -90,15 +86,80 @@ function getBestPick(entries) {
         prob,
         odds,
         ev: typeof odds === "number" && odds > 0 ? score : null,
-      }; // makes the actual strip of best pick in best
+      };
     }
   }
 
   return best;
 }
 
+function createProbabilityChart(card, race) {
+  if (typeof Chart === "undefined") {
+    console.error("Chart.js is not loaded.");
+    return;
+  }
+
+  const chartEntries = (race.entries || []).filter((entry) => {
+    const probability = entry.predictions?.[0]?.win_probability;
+    return !entry.scratched && typeof probability === "number";
+  });
+
+  if (chartEntries.length === 0) return;
+
+  const chartCanvas = card.querySelector(".probability-chart");
+
+  new Chart(chartCanvas, {
+    type: "bar",
+    data: {
+      labels: chartEntries.map((entry) => entry.horse_name),
+      datasets: [
+        {
+          label: "Win probability",
+          data: chartEntries.map(
+            (entry) => entry.predictions[0].win_probability * 100,
+          ),
+          backgroundColor: "#50d8d7",
+          borderColor: "#547aa5",
+          borderWidth: 1,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        title: {
+          display: true,
+          text: "Predicted Win Probability",
+          color: "#e9e9e9",
+        },
+      },
+      scales: {
+        x: {
+          ticks: { color: "#e9e9e9" },
+          grid: { color: "#4f5165" },
+        },
+        y: {
+          beginAtZero: true,
+          max: 100,
+          ticks: {
+            color: "#e9e9e9",
+            callback: (value) => `${value}%`,
+          },
+          title: {
+            display: true,
+            text: "Probability (%)",
+            color: "#e9e9e9",
+          },
+          grid: { color: "#4f5165" },
+        },
+      },
+    },
+  });
+}
+
 async function fetchAllRaces(queryString = "") {
-  //This is to help out getting every race to parse through for loadDirectory
   const url = queryString ? `/races?${queryString}` : "/races";
   const response = await fetch(url);
   if (!response.ok) {
@@ -180,11 +241,9 @@ async function loadDirectory() {
   }
 }
 
-// Fetch Races fron JSON Endpoint and return the data as an HTML table
 async function loadRaces() {
   const dash = (v) => (v === null || v === undefined || v === "" ? "—" : v);
-  //All of the new stuff I added allows the page to be loaded with only the selected and needed races so we wont have that infinite list problem
-  const container = document.getElementById("raceContainer"); // Makes it easier to use container as a variable
+  const container = document.getElementById("raceContainer");
   const ctx = document.getElementById("viewContext");
   const params = new URLSearchParams();
   if (ctx?.dataset.date) params.set("date", ctx.dataset.date);
@@ -194,7 +253,7 @@ async function loadRaces() {
     const races = await fetchAllRaces(params.toString());
     console.log("Races received:", races);
     console.log("Number of races:", races.length);
-    container.innerHTML = ""; // Initialized initially blank contents of container
+    container.innerHTML = "";
 
     if (!races.length) {
       container.innerHTML = "<p>No races found for this selection.</p>";
@@ -202,11 +261,9 @@ async function loadRaces() {
     }
 
     races.forEach((race) => {
-      // Create card container
       const card = document.createElement("div");
       card.className = "race-card";
 
-      // Format winning prediction safely
       let rowsHtml = "";
       race.entries.forEach((entry) => {
         const pred = entry.predictions[0] || {};
@@ -230,51 +287,51 @@ async function loadRaces() {
   </tr>`;
       });
 
-      //This is the actual format we are making for the best pick to use in the html format
       const best = getBestPick(race.entries);
       const bestPickHtml = best
         ? `<p class="best-pick"><strong>Best Pick (Odds + Prob):</strong> #${best.entry.program_number} ${best.entry.horse_name} — ${(best.prob * 100).toFixed(1)}% prob @ ${dash(best.odds)} odds${best.ev !== null ? ` (EV: ${best.ev >= 0 ? "+" : ""}${best.ev.toFixed(2)})` : ""}</p>`
         : `<p class="best-pick"><strong>Best Pick (Odds + Prob):</strong> Unavailable</p>`;
 
-      // Set the inner structure of the race card
-      // Added this little goober here so he'll appear above our tables
-      // I believe this solves the odds issue Ezekiel
       card.innerHTML = `
-                      <h2>${race.race_name}</h2>
-                      <p><strong>Track:</strong> ${race.track_name} (${race.track_location}) | <strong>Date:</strong> ${race.race_date} | <strong>Distance:</strong> ${race.race_distance_f}f</p>
-                      ${bestPickHtml} 
-                      <table>
-                          <thead>
-                              <tr>
-                                <th onclick="sortTableByColumn(this.closest('table'), 0, 'number')">Program #</th>
-                                <th onclick="sortTableByColumn(this.closest('table'), 1, 'text')">Horse</th>
-                                <th onclick="sortTableByColumn(this.closest('table'), 2, 'text')">Trainer</th>
-                                <th onclick="sortTableByColumn(this.closest('table'), 3, 'text')">Jockey</th>
-                                <th onclick="sortTableByColumn(this.closest('table'), 4, 'text')">Style</th>
-                                <th onclick="sortTableByColumn(this.closest('table'), 5, 'odds')">Odds</th> 
-                                <th onclick="sortTableByColumn(this.closest('table'), 6, 'number')">Speed</th>
-                                <th onclick="sortTableByColumn(this.closest('table'), 7, 'number')">Rank</th>
-                                <th onclick="sortTableByColumn(this.closest('table'), 8, 'number')">Probability</th>
-                              </tr>
-                          </thead>
-                          <tbody>
-                              ${rowsHtml}
-                          </tbody>
-                      </table>
-                  `;
+        <h2>${race.race_name}</h2>
+        <p><strong>Track:</strong> ${race.track_name} (${race.track_location}) | <strong>Date:</strong> ${race.race_date} | <strong>Distance:</strong> ${race.race_distance_f}f</p>
+        ${bestPickHtml}
+        <div class="chart-container">
+          <canvas class="probability-chart" aria-label="Predicted win probability by horse"></canvas>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortTableByColumn(this.closest('table'), 0, 'number')">Program #</th>
+              <th onclick="sortTableByColumn(this.closest('table'), 1, 'text')">Horse</th>
+              <th onclick="sortTableByColumn(this.closest('table'), 2, 'text')">Trainer</th>
+              <th onclick="sortTableByColumn(this.closest('table'), 3, 'text')">Jockey</th>
+              <th onclick="sortTableByColumn(this.closest('table'), 4, 'text')">Style</th>
+              <th onclick="sortTableByColumn(this.closest('table'), 5, 'odds')">Odds</th>
+              <th onclick="sortTableByColumn(this.closest('table'), 6, 'number')">Speed</th>
+              <th onclick="sortTableByColumn(this.closest('table'), 7, 'number')">Rank</th>
+              <th onclick="sortTableByColumn(this.closest('table'), 8, 'number')">Probability</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      `;
 
       container.appendChild(card);
+      createProbabilityChart(card, race);
+
       const table = card.querySelector("table");
       sortTableByColumn(table, 0, "number");
     });
   } catch (error) {
     console.error("Error:", error);
-    container.innerHTML = //Here it's flagged cause I am using container that I made rather than what was here before
+    container.innerHTML =
       '<p style="color: red;">Failed to load race data.</p>';
   }
 }
 
-//This now should help with the frontend determining what the useruses on the website
 document.addEventListener("DOMContentLoaded", function () {
   if (
     document.getElementById("datesBody") &&
