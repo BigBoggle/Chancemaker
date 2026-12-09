@@ -60,7 +60,13 @@ CONVERTER = REPO / "src" / "model" / "pp_json_to_handicap.py"
 # a misread in a field nobody uses is not reported.
 #
 # Horse fields that must not be empty.
-MODEL_HORSE_FIELDS = ("name", "program_number", "morning_line_odds", "trainer")
+MODEL_HORSE_FIELDS = (
+    "name",
+    "program_number",
+    "morning_line_odds",
+    "trainer",
+    "jockey",
+)
 
 # PP-line fields the converter reads, warned about when empty. purse is left out:
 # it is blank by design on claiming and similar races (they print a claiming price).
