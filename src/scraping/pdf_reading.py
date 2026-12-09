@@ -1357,6 +1357,7 @@ def parse_horse(spans, shift=None):
     _parse_horse_header(spans, horse)
     _parse_labelled_lines(rows, horse)
     _parse_horse_name(spans, horse)
+    _parse_jockey(spans, horse)
 
     # Only the lifetime starts (a check) and the track code (the card's track) are used.
     horse["records"] = parse_record_table(rows)
@@ -1423,6 +1424,22 @@ def _parse_horse_name(spans, horse):
     name_spans = [s for s in spans if "ArialBlack" in s.font and s.x0 < 290]
     meds = [s for s in name_spans if MEDICATION_RE.match(s.t)]
     horse["name"] = " ".join(s.t for s in name_spans if s not in meds) or None
+
+
+# Today's jockey, printed in the horse header to the right of the weight
+def _parse_jockey(spans, horse):
+    """Today's jockey: the bold 10pt name in the header, between x 300 and 400."""
+    # The jockey's meet record sits under the name in bold 7pt, so the size keeps it
+    # out; symbol glyphs printed in the same area are skipped too.
+    jockey = next(
+        (
+            s
+            for s in spans
+            if s.bold and s.size == 10 and 300 <= s.x0 <= 400 and not s.symbol
+        ),
+        None,
+    )
+    horse["jockey"] = jockey.t if jockey else None
 
 
 # One "Label: starts wins places shows earnings" group -> records[label]
@@ -1770,6 +1787,7 @@ HORSE_FIELDS = (
     "name",
     "morning_line_odds",
     "trainer",
+    "jockey",  # not read by the converter; model/pipeline.py stores it in the DB
     "scratched",
     "also_eligible",  # not read by the converter, but says who actually runs
     "class_rating",
